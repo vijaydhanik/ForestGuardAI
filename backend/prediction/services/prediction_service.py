@@ -10,6 +10,20 @@ from datetime import datetime, timezone
 MODEL = Path(settings.BASE_DIR) / 'prediction' / 'forest_fire_model.pkl'
 FEATURES = ['temperature_c', 'dewpoint_c', 'wind_speed_ms', 'rain_24h_mm']
 
+# MEMORY FIX: model ek hi baar load hoga, har request par nahi
+_MODEL_CACHE = None
+
+
+def _get_model():
+    global _MODEL_CACHE
+    if _MODEL_CACHE is None:
+        _MODEL_CACHE = joblib.load(MODEL, mmap_mode='r')
+        # n_jobs=1 rakhne se predict ke time extra memory/threads nahi banti
+        if hasattr(_MODEL_CACHE, 'n_jobs'):
+            _MODEL_CACHE.n_jobs = 1
+    return _MODEL_CACHE
+
+
 def model_info():
     if MODEL.exists():
         return {
@@ -22,20 +36,21 @@ def model_info():
         }
     return {'status': 'DEMO — No trained artifact found'}
 
+
 def assess(payload):
     # Safe dictionary copy
     w = dict(payload.get('weather', {}))
-    
+
     # SMART FIX: Missing features calculate karein
     temp = float(w.get('temperature_c', 25.0))
-    
+
     if 'dewpoint_c' not in w:
         rh = float(w.get('relative_humidity', 50.0))
         w['dewpoint_c'] = temp - ((100 - rh) / 5.0)
-        
+
     if 'wind_speed_ms' not in w:
         w['wind_speed_ms'] = float(w.get('wind_speed_kmh', 2.0)) / 3.6
-        
+
     if 'rain_24h_mm' not in w:
         w['rain_24h_mm'] = 0.0
 
@@ -52,11 +67,11 @@ def assess(payload):
 
     # MODEL PREDICTION
     if MODEL.exists():
-        model = joblib.load(MODEL)
+        model = _get_model()
         prob = model.predict_proba(input_data)[0]
-        score = float(prob[1]) * 100 
-        
-        # --- NAYA FIX: WEATHER-BASED OVERRIDE LOGIC ---
+        score = float(prob[1]) * 100
+
+        # --- WEATHER-BASED OVERRIDE LOGIC ---
         current_temp = float(w['temperature_c'])
         current_rh = float(w.get('relative_humidity', 50.0))
         current_wind = float(w.get('wind_speed_kmh', 0.0))
@@ -64,11 +79,10 @@ def assess(payload):
         # 1. Thanda aur nami wala mausam (Low Risk)
         if current_temp < 20 and current_rh > 70:
             score = min(score, 20.0)
-            
         # 2. Garam aur sookha (High Risk)
         elif current_temp > 30 and current_rh < 40:
             score = max(score, 60.0)
-            
+
         # 3. Bahut Extreme (Aag lagne ka pura chance)
         if current_temp > 35 and current_rh < 30 and current_wind > 15:
             score = max(score, 85.0)
@@ -100,7 +114,7 @@ def assess(payload):
         'assessed_at': datetime.now(timezone.utc).isoformat(),
         'weather': w,
         'coordinates': {'latitude': payload.get('latitude'), 'longitude': payload.get('longitude')},
-        'location_id': payload.get('location_id', 'Live Location'), 
+        'location_id': payload.get('location_id', 'Live Location'),
         'model_version': model_info().get('model_version', 'demo-v1'),
         'interpretation': interpretation,
         'recommendations': rec,
