@@ -29,7 +29,6 @@ import {
   predict,
   getModelInfo,
   getDistrictHeatmap,
-  predictByLocation,
 } from './services/api';
 
 const pageMeta = {
@@ -217,15 +216,23 @@ function DashboardApp() {
     }
   }
 
+  // FIX: browser se weather lo, phir wahi weather /predict/ ko bhejo.
+  // Backend ko Open-Meteo se weather mangna nahi padta (429 se bachav).
   async function handleInspectLocation({ latitude, longitude }) {
-    const [ml, w] = await Promise.all([
-      predictByLocation(latitude, longitude),
-      getWeather(latitude, longitude).catch(() => null),
-    ]);
+    const w = await getWeather(latitude, longitude);
+    const ml = await predict({
+      location_id: 'Clicked Location',
+      latitude: Number(latitude),
+      longitude: Number(longitude),
+      weather: {
+        temperature_c: Number(w.temperature_c),
+        relative_humidity: Number(w.relative_humidity),
+        wind_speed_kmh: Number(w.wind_speed_kmh),
+        rain_24h_mm: Number(w.rain_24h_mm || 0),
+      },
+    });
     return { ...ml, weather: w };
-  }
-
-  const go = (page) => {
+  }  const go = (page) => {
     setActive(page);
     setOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
