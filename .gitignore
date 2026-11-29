@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+backend/db.sqlite3
+*.csv
+*.partial.csv
+*.grib
+*.idx

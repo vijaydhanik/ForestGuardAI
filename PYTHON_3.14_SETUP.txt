@@ -1,0 +1,32 @@
+FORESTGUARD AI — PYTHON 3.14 SETUP (WINDOWS)
+
+This package updates the pinned NumPy/Pandas/scikit-learn dependencies for Python 3.14. Django 5.2.8 supports Python 3.14.
+
+IMPORTANT: Run these commands from the project root in VS Code.
+
+BACKEND (Terminal 1)
+1) cd backend
+2) py -3.14 -m venv venv
+3) .\venv\Scripts\Activate.ps1
+4) python -m pip install --upgrade pip setuptools wheel
+5) python -m pip install -r requirements.txt
+6) python manage.py check
+7) python manage.py migrate
+8) python manage.py runserver
+
+Keep this terminal open. Backend: http://127.0.0.1:8000/
+
+FRONTEND (Terminal 2)
+1) Open a second VS Code terminal.
+2) cd frontend
+3) npm install
+4) npm run dev
+
+Frontend: http://localhost:5173/
+
+If you already created a venv with Python 3.14 and installation failed, delete and recreate it:
+From backend folder: deactivate (if active), then Remove-Item -Recurse -Force venv, then repeat steps 2–5.
+
+Do not commit or share backend/.env. Put NASA_FIRMS_MAP_KEY in backend/.env, not in React code.
+
+NOTE: This dependency update does not mean the ML model is trained. Training still requires correctly labelled historical fire/weather data.

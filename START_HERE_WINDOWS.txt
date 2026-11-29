@@ -1,0 +1,47 @@
+FORESTGUARD AI — WINDOWS QUICK START
+====================================
+
+IMPORTANT
+- This ZIP does NOT contain a trained model. No valid labeled India-wide future-fire dataset has been assembled yet.
+- The dashboard clearly labels the weather-only fallback as DEMO, not a trained prediction.
+- NASA FIRMS satellite detections are observed thermal anomalies, not predictions or proof of ground fire.
+- Never paste your NASA MAP_KEY into React code or commit backend/.env.
+
+1) BACKEND (PowerShell terminal 1)
+---------------------------------
+cd backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+Copy-Item .env.example .env
+
+Open backend/.env and replace NASA_FIRMS_MAP_KEY with your private key.
+Keep the key private. If you previously exposed it, rotate it through NASA FIRMS.
+
+python manage.py migrate
+python manage.py runserver 127.0.0.1:8000
+
+2) FRONTEND (PowerShell terminal 2)
+-----------------------------------
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+
+Open http://localhost:5173
+
+3) TRAINING
+-----------
+Read machine_learning/README.md first. Training requires a real, licensed CSV with:
+temperature_c, relative_humidity, wind_speed_kmh, rain_24h_mm, fire_next_7d
+and ideally location_id plus date/time fields for time-aware/geographic validation.
+Do not label all no-detection days as confirmed no-fire without checking coverage.
+
+4) DATA AND LIMITATIONS
+-----------------------
+- Location dropdown is a curated starter catalog of representative protected areas, not every Indian district/forest boundary.
+- NASA FIRMS requires a valid MAP_KEY. OpenStreetMap tiles do not need a map key.
+- Weather comes from Open-Meteo. Historical archive/reanalysis values are modeled estimates, not direct measurements at every forest point.
+- The current map/fire request uses a local bounding box around the selected representative site.
+- Use this as an educational decision-support prototype, not an emergency warning system.

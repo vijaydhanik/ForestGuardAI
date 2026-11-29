@@ -1,0 +1,10 @@
+# Python 3.14 compatible dependency set
+Django==5.2.8
+djangorestframework==3.16.1
+django-cors-headers==4.9.0
+requests==2.32.5
+python-dotenv==1.2.1
+numpy==2.5.4
+pandas==3.1.0
+scikit-learn==1.9.1
+joblib==1.5.2

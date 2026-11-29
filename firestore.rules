@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Har user sirf apna profile document padh/likh sakta hai
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // User ka saara private data (records, settings, etc.) yahin store karo:
+      // users/{uid}/records/{recordId}  -> sirf verified owner access kar sakta hai
+      match /{document=**} {
+        allow read, write: if request.auth != null
+                           && request.auth.uid == userId
+                           && request.auth.token.email_verified == true;
+      }
+    }
+
+    // Baaki sab kuch band
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

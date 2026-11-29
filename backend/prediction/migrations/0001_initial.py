@@ -1,0 +1,5 @@
+from django.db import migrations, models
+class Migration(migrations.Migration):
+    initial = True
+    dependencies = []
+    operations = [migrations.CreateModel(name='FireAlert', fields=[('id',models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name='ID')),('fingerprint',models.CharField(max_length=180,unique=True)),('severity',models.CharField(choices=[('low','Low'),('moderate','Moderate'),('high','High'),('critical','Critical')],default='moderate',max_length=12)),('title',models.CharField(max_length=180)),('message',models.TextField()),('latitude',models.FloatField()),('longitude',models.FloatField()),('source',models.CharField(default='NASA FIRMS',max_length=40)),('confidence',models.CharField(blank=True,max_length=30)),('frp_mw',models.FloatField(blank=True,null=True)),('observed_at',models.CharField(blank=True,max_length=80)),('created_at',models.DateTimeField(auto_now_add=True)),('acknowledged',models.BooleanField(default=False))],options={'ordering':['-created_at']})]
