@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Sparkles, LoaderCircle, SlidersHorizontal, MapPin } from 'lucide-react';
 import LocationSelector from './LocationSelector';
-import { predictByLocation } from '../services/api';
+import { getWeather, predict } from '../services/api';
 
 const fields = [
 ['temperature_c', 'Temperature (°C)', -60, 60, '25'],
@@ -74,7 +74,18 @@ let district = 'Nainital';
 
 const processLocation = async (gpsLat, gpsLon, name) => {
 try {
-const data = await predictByLocation(gpsLat, gpsLon);
+const w = await getWeather(gpsLat, gpsLon);
+const data = await predict({
+  location_id: 'Detected Location',
+  latitude: Number(gpsLat),
+  longitude: Number(gpsLon),
+  weather: {
+    temperature_c: Number(w.temperature_c),
+    relative_humidity: Number(w.relative_humidity),
+    wind_speed_kmh: Number(w.wind_speed_kmh),
+    rain_24h_mm: Number(w.rain_24h_mm || 0),
+  },
+});
 const newLoc = {
 name,
 state: data.detected_state || state,
