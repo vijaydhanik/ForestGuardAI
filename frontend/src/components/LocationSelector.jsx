@@ -61,7 +61,8 @@ export default function LocationSelector({ selected, onSelect, selection, onSele
         setStateData(json);
       })
       .catch(() => {
-        if (!cancelled) setLoadError(`Could not load districts for ${stateName}. Check that public/states has its JSON file.`);
+        if (!cancelled)
+          setLoadError(`Could not load districts for ${stateName}. Check that public/states has its JSON file.`);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -119,6 +120,7 @@ export default function LocationSelector({ selected, onSelect, selection, onSele
   const handleArea = async (value) => {
     setAreaSearch('');
     onSelection({ state: selectedState, district: selectedDistrict, area: value });
+    onSelect(null); // FIX: purani Detect wali location hatao
     if (!value) return;
     try {
       const q = encodeURIComponent(`${value}, ${selectedDistrict}, ${stateName}, India`);
